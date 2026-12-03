@@ -513,5 +513,20 @@
   "caseManagement.value.false": "No",
   "caseManagement.pending.filter.hhid": "HHID",
   "caseManagement.pending.filter.dateFrom": "Submitted from",
-  "caseManagement.pending.filter.dateTo": "Submitted to"
+  "caseManagement.pending.filter.dateTo": "Submitted to",
+  "case_management.gql_case_search_perms": "Case Management | View Cases",
+  "case_management.gql_case_view_perms": "Case Management | Open Case Details",
+  "case_management.gql_payment_change_search_perms": "Case Management | View Payment Change",
+  "case_management.gql_account_correction_search_perms": "Case Management | View Account Corrections",
+  "case_management.gql_payment_change_update_perms": "Case Management | Edit Payment Change",
+  "case_management.gql_payment_phone_update_perms": "Case Management | Edit Payment Phone Number",
+  "case_management.gql_member_add_perms": "Case Management | Add Member to Household",
+  "case_management.gql_deactivation_search_perms": "Case Management | View Deactivation",
+  "case_management.gql_deactivation_create_perms": "Case Management | Add Deactivation",
+  "case_management.gql_reactivation_perms": "Case Management | Reactivate Household",
+  "case_management.gql_followup_search_perms": "Case Management | View Followup",
+  "case_management.gql_followup_create_perms": "Case Management | Add Followup",
+  "case_management.gql_followup_update_perms": "Case Management | Edit Followup",
+  "case_management.gql_pending_update_search_perms": "Case Management | View Pending Household Changes",
+  "case_management.gql_pending_update_decide_perms": "Case Management | Decide Pending Household Changes"
 }
