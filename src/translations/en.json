@@ -183,7 +183,8 @@
       "GRADUATED": "Graduated",
       "COMMITTEE_MEMBER": "Committee member",
       "NOT_ATTENDED_2_CS": "Not attended 2 consecutive CS",
-      "DECEASED": "Deceased"
+      "DECEASED": "Deceased",
+      "UNAPPLIED_WITHDRAWN_TWICE": "Payment withdrawn in two windows in a row"
     },
     "state": {
       "active": "Active",
