@@ -7,7 +7,7 @@ import {
 } from '@openimis/fe-core';
 
 import {
-  CASE_DEBOUNCE_TIME, CHANNELS, MODULE_NAME, PENDING_KINDS, PENDING_STATUSES, SEVERITIES,
+  CASE_DEBOUNCE_TIME, CHANNELS, MODULE_NAME, PENDING_KINDS, PENDING_STATUSES, REVIEW_STAGES, SEVERITIES,
 } from '../constants';
 
 const useStyles = makeStyles((theme) => ({
@@ -19,6 +19,7 @@ const useStyles = makeStyles((theme) => ({
 const enumFilter = (arg) => (value) => (value ? `${arg}: ${value}` : '');
 const PICKERS = [
   ['status', 'pending.status', PENDING_STATUSES, enumFilter('status')],
+  ['reviewStage', 'pending.reviewStage', REVIEW_STAGES, enumFilter('reviewStage')],
   ['isProposal', 'pending.kind', PENDING_KINDS,
     (value) => (value ? `isProposal: ${value === 'PROPOSAL'}` : '')],
   ['channel', 'pending.channel', CHANNELS, enumFilter('channel')],

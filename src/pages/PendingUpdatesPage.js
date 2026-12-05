@@ -8,13 +8,13 @@ import {
   formatDateTimeFromISO, formatMessage, formatMessageWithValues, Helmet, journalize, Searcher,
   useModulesManager,
 } from '@openimis/fe-core';
-import { decidePendingUpdate, fetchPendingUpdates } from '../actions';
+import { addPendingUpdateNote, decidePendingUpdate, fetchPendingUpdates } from '../actions';
 import PendingReviewDialog, { fieldLabel, parseJson, userName } from '../components/PendingReviewDialog';
 import PendingUpdateFilter from '../components/PendingUpdateFilter';
 import { parseCaseError } from '../utils/errors';
 import {
   CASE_DEBOUNCE_TIME, CASE_DEFAULT_PAGE_SIZE, CASE_ROWS_PER_PAGE_OPTIONS, MODULE_NAME,
-  RIGHT_PENDING_DECIDE,
+  RIGHT_PENDING_DECIDE, RIGHT_PENDING_NOTE, RIGHT_PENDING_TMU_DECIDE,
 } from '../constants';
 
 const useStyles = makeStyles((theme) => ({
@@ -36,7 +36,10 @@ function PendingUpdatesPage() {
   const dispatch = useDispatch();
   const state = useSelector((s) => s.caseManagement);
   const rights = useSelector((s) => s.core?.user?.i_user?.rights ?? []);
-  const canDecide = rights.includes(RIGHT_PENDING_DECIDE);
+  const canDecide = (row) => rights.includes(
+    row?.reviewStage === 'TMU' ? RIGHT_PENDING_TMU_DECIDE : RIGHT_PENDING_DECIDE,
+  );
+  const canNote = rights.includes(RIGHT_PENDING_NOTE);
   const submitting = state?.submittingMutation;
   const prevSubmitting = useRef();
   const [reset, setReset] = useState(0);
@@ -78,6 +81,13 @@ function PendingUpdatesPage() {
     t(approve ? 'mutation.approve' : 'mutation.reject'),
   ));
 
+  const addNote = (row, note) => dispatch(addPendingUpdateNote(
+    { pendingId: row.id, note }, t('mutation.addNote'),
+  ));
+
+  const statusText = (r) => (r.status === 'PENDING' && r.reviewStage
+    ? t(`pending.reviewStage.${r.reviewStage}`) : t(`pending.status.${r.status}`));
+
   const headers = () => [
     'pending.household', 'pending.type', 'pending.summary', 'pending.submittedBy', 'pending.date',
     'pending.status', 'emptyLabel',
@@ -101,10 +111,10 @@ function PendingUpdatesPage() {
       : summaryText(r)),
     (r) => userName(r.submittedBy) || '—',
     (r) => (r.dateCreated ? formatDateTimeFromISO(modulesManager, intl, r.dateCreated) : '—'),
-    (r) => t(`pending.status.${r.status}`),
+    (r) => statusText(r),
     (r) => (
       <Button size="small" color="primary" onClick={() => open(r)}>
-        {t(canDecide && r.status === 'PENDING' ? 'pending.review' : 'pending.view')}
+        {t(canDecide(r) && r.status === 'PENDING' ? 'pending.review' : 'pending.view')}
       </Button>
     ),
   ];
@@ -138,9 +148,11 @@ function PendingUpdatesPage() {
       <PendingReviewDialog
         open={!!reviewing}
         row={reviewing}
-        canDecide={canDecide}
+        canDecide={canDecide(reviewing)}
+        canNote={canNote}
         onClose={() => setReviewing(null)}
         onDecide={decide}
+        onAddNote={addNote}
         error={dialogError}
       />
     </div>

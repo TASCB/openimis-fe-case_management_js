@@ -18,7 +18,7 @@ const FOLLOW_UP_PROJECTION = () => [
 // `changes` is resolved per row (task payload or history); fine at page sizes of 10-100.
 const PENDING_PROJECTION = () => [
   'id', 'uuid', 'updateType', 'status', 'severity', 'summary', 'objectId', 'dateCreated',
-  'isProposal', 'channel', 'changes', 'resolvedAt',
+  'isProposal', 'channel', 'changes', 'resolvedAt', 'reviewStage', 'notes', 'tmoDecision',
   'submittedBy { id username iUser { otherNames lastName } }', 'group { id uuid code }',
 ];
 
@@ -210,6 +210,10 @@ export function decidePendingUpdate(values, label) {
   const parts = [`pendingId: "${values.pendingId}"`, `approve: ${!!values.approve}`];
   if (values.note) parts.push(`note: ${q(values.note)}`);
   return runMutation('decidePendingUpdate', parts.join('\n'), label);
+}
+
+export function addPendingUpdateNote(values, label) {
+  return runMutation('addPendingUpdateNote', `pendingId: "${values.pendingId}"\nnote: ${q(values.note)}`, label);
 }
 
 // Accounts that failed verification. Status-driven, so nothing has to be pushed here.

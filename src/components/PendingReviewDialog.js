@@ -44,7 +44,7 @@ export const userName = (user) => {
   return full || user?.username || '';
 };
 
-const TRANSLATED_ERRORS = ['CM_SELF_APPROVAL', 'CM_ALREADY_DECIDED', 'CM_NOT_FOUND'];
+const TRANSLATED_ERRORS = ['CM_SELF_APPROVAL', 'CM_ALREADY_DECIDED', 'CM_NOT_FOUND', 'CM_WRONG_REVIEW_STAGE'];
 
 const show = (intl, value) => {
   if (value === null || value === undefined || value === '') return '—';
@@ -87,6 +87,9 @@ const useStyles = makeStyles((theme) => {
       borderRadius: 10, whiteSpace: 'pre-wrap',
     },
     after: { fontWeight: 700 },
+    noteMeta: { fontSize: 12, opacity: 0.75, marginBottom: 4 },
+    noteRow: { marginBottom: 10 },
+    noteActions: { display: 'flex', justifyContent: 'flex-end', marginTop: 6 },
     alert: { marginTop: 12 },
   };
 });
@@ -110,7 +113,7 @@ function Fact({
 // only then does the record change). An applied edit is reviewed after the fact
 // (Acknowledge / Flag; Flag opens a data-quality follow-up, it does not revert).
 function PendingReviewDialog({
-  open, row, canDecide, onClose, onDecide, error,
+  open, row, canDecide, canNote, onClose, onDecide, onAddNote, error,
 }) {
   const intl = useIntl();
   const history = useHistory();
@@ -119,13 +122,19 @@ function PendingReviewDialog({
   const classes = useStyles();
   const t = (id) => formatMessage(intl, MODULE_NAME, id);
   const [note, setNote] = useState('');
-  useEffect(() => { setNote(''); }, [row?.id]);
+  const [reviewNote, setReviewNote] = useState('');
+  useEffect(() => { setNote(''); setReviewNote(''); }, [row?.id]);
 
   if (!row) return null;
   const summary = parseJson(row.summary) ?? {};
   const changes = parseJson(row.changes) ?? {};
   const kind = row.isProposal ? 'PROPOSAL' : 'APPLIED';
   const decidable = canDecide && row.status === 'PENDING';
+  const notes = parseJson(row.notes) ?? [];
+  const tmoDecision = parseJson(row.tmoDecision);
+  const when = (iso) => (iso ? formatDateTimeFromISO(modulesManager, intl, iso) : '');
+  const positiveKey = row.status === 'PENDING' && row.reviewStage === 'TMO'
+    ? 'pendingReview.positive.TMO' : `pendingReview.positive.${kind}`;
   const decide = (approve) => onDecide(row, approve, note);
   const errorText = error && (TRANSLATED_ERRORS.includes(error.code)
     ? t(`error.${error.code}`) : (error.detail || error.message));
@@ -141,7 +150,10 @@ function PendingReviewDialog({
       <h2 className={p.heading}>{t(`updateType.${row.updateType}`)}</h2>
       {!!row.group?.code && <span className={p.code}>{row.group.code}</span>}
       <div className={p.tags}>
-        <span className={p.statusTag}>{t(`pending.status.${row.status}`)}</span>
+        <span className={p.statusTag}>
+          {row.status === 'PENDING' && row.reviewStage
+            ? t(`pending.reviewStage.${row.reviewStage}`) : t(`pending.status.${row.status}`)}
+        </span>
         <span className={p.tag}>{t(`pending.kind.${kind}`)}</span>
         {row.severity === 'CRITICAL' && <span className={classes.criticalTag}>{t('pending.severity.CRITICAL')}</span>}
       </div>
@@ -191,7 +203,7 @@ function PendingReviewDialog({
                 disableElevation
                 startIcon={<CheckIcon />}
               >
-                {t(`pendingReview.positive.${kind}`)}
+                {t(positiveKey)}
               </Button>
             </>
           )}
@@ -232,6 +244,42 @@ function PendingReviewDialog({
         )}
       </PreviewSection>
 
+      {!!tmoDecision && (
+        <PreviewSection label={t('pendingReview.tmoDecision')}>
+          <div className={classes.quote}>
+            <div className={classes.noteMeta}>{`${tmoDecision.by_name || ''} · ${when(tmoDecision.at)}`}</div>
+            {tmoDecision.note || t('pendingReview.noNote')}
+          </div>
+        </PreviewSection>
+      )}
+      {(notes.length > 0 || canNote) && (
+        <PreviewSection label={t('pendingReview.notes')}>
+          {notes.map((n) => (
+            <div key={n.id} className={`${classes.quote} ${classes.noteRow}`}>
+              <div className={classes.noteMeta}>{`${n.by} · ${when(n.at)}`}</div>
+              {n.note}
+            </div>
+          ))}
+          {!notes.length && <span className={p.empty}>{t('pendingReview.noNotes')}</span>}
+          {canNote && (
+            <>
+              <TextInput
+                module={MODULE_NAME}
+                label="pendingReview.addNote"
+                value={reviewNote}
+                onChange={setReviewNote}
+                multiline
+                rows={2}
+              />
+              <div className={classes.noteActions}>
+                <Button color="primary" disabled={!reviewNote.trim()} onClick={() => onAddNote(row, reviewNote.trim())}>
+                  {t('pendingReview.saveNote')}
+                </Button>
+              </div>
+            </>
+          )}
+        </PreviewSection>
+      )}
       {!!summary.decision_note && (
         <PreviewSection label={t('pendingReview.decisionNote')}>
           <div className={classes.quote}>{summary.decision_note}</div>
