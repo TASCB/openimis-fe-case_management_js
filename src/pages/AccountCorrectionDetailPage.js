@@ -20,8 +20,8 @@ import PaymentPhoneDialog from '../components/PaymentPhoneDialog';
 import { parseCaseError } from '../utils/errors';
 import { fetchAccountCorrection, updatePaymentDetails, updatePaymentPhone } from '../actions';
 import {
-  MODULE_NAME, RIGHT_ACCOUNT_CORRECTION_SEARCH, RIGHT_PAYMENT_CHANGE_UPDATE,
-  RIGHT_PAYMENT_PHONE_UPDATE, ROUTE_CASE_ACCOUNT_CORRECTIONS, ROUTE_CASE_PENDING,
+  CHANGE_OF_ACCOUNT_REASONS, MODULE_NAME, RIGHT_ACCOUNT_CORRECTION_SEARCH, RIGHT_PAYMENT_CHANGE_UPDATE,
+  RIGHT_PAYMENT_PHONE_UPDATE, ROUTE_CASE_ACCOUNT_CORRECTIONS, ROUTE_CASE_PENDING, TAB_CHANGE_OF_ACCOUNT,
 } from '../constants';
 
 const CHANGE_LABELS = {
@@ -84,6 +84,7 @@ function AccountCorrectionDetailPage({ match, history }) {
   const t = (id) => formatMessage(intl, MODULE_NAME, id);
 
   const uuid = match?.params?.account_uuid;
+  const changing = new URLSearchParams(history?.location?.search ?? '').get('mode') === 'change';
   const state = useSelector((s) => s.caseManagement);
   const mutation = useSelector((s) => s.caseManagement?.mutation);
   const submitting = useSelector((s) => s.caseManagement?.submittingMutation);
@@ -135,7 +136,7 @@ function AccountCorrectionDetailPage({ match, history }) {
 
   return (
     <div className={classes.page}>
-      <Helmet title={t('accountCorrection.page.title')} />
+      <Helmet title={t(changing ? 'changeOfAccount.page.title' : 'accountCorrection.page.title')} />
 
       <ProgressOrError
         progress={state?.fetchingAccountCorrection}
@@ -151,7 +152,7 @@ function AccountCorrectionDetailPage({ match, history }) {
                   <IconButton
                     onClick={() => (history.length > 1
                       ? history.goBack()
-                      : history.push(`/${ROUTE_CASE_ACCOUNT_CORRECTIONS}`))}
+                      : history.push(`/${ROUTE_CASE_ACCOUNT_CORRECTIONS}${changing ? `?tab=${TAB_CHANGE_OF_ACCOUNT}` : ''}`))}
                   >
                     <ChevronLeftIcon />
                   </IconButton>
@@ -169,7 +170,7 @@ function AccountCorrectionDetailPage({ match, history }) {
                     disabled={!rights.includes(RIGHT_PAYMENT_CHANGE_UPDATE)}
                     onClick={() => { setError(null); setDialog('payment'); }}
                   >
-                    {t('accountCorrection.action.editDetails')}
+                    {t(changing ? 'changeOfAccount.action.change' : 'accountCorrection.action.editDetails')}
                   </Button>
                 </span>
                 <span className={classes.paperHeaderAction}>
@@ -272,7 +273,7 @@ function AccountCorrectionDetailPage({ match, history }) {
             </Grid>
           </Paper>
 
-          {!failureHidden && (
+          {!failureHidden && (!changing || account.failureReason) && (
             <div className={classes.alert} role="alert">
               <ErrorIcon className={classes.alertIcon} />
               <div className={classes.alertBody}>
@@ -350,6 +351,8 @@ function AccountCorrectionDetailPage({ match, history }) {
             <PaymentChangeDialog
               open
               account={account}
+              reasons={changing ? CHANGE_OF_ACCOUNT_REASONS : undefined}
+              title={changing ? t('changeOfAccount.dialog.title') : undefined}
               error={error}
               onClose={() => setDialog(null)}
               onSubmit={(values) => dispatch(updatePaymentDetails(values, t('mutation.updatePayment')))}

@@ -26,7 +26,7 @@ const REASON_CODES = [
 ];
 
 function PaymentChangeDialog({
-  open, account, onClose, onSubmit, error,
+  open, account, onClose, onSubmit, error, reasons = REASON_CODES, title,
 }) {
   const intl = useIntl();
   const dispatch = useDispatch();
@@ -107,7 +107,7 @@ function PaymentChangeDialog({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth={CASE_DIALOG_MAX_WIDTH}>
-      <DialogTitle>{t('paymentChange.title')}</DialogTitle>
+      <DialogTitle>{title || t('paymentChange.title')}</DialogTitle>
       <DialogContent>
         {account?.paymentInFlight && <Alert severity="warning">{t('lock.inFlight.dialog')}</Alert>}
         {!account?.paymentInFlight && account?.paidAt && (
@@ -125,7 +125,7 @@ function PaymentChangeDialog({
               <SelectInput
                 module={MODULE_NAME}
                 label="paymentChange.reasonCode"
-                options={REASON_CODES.map((c) => ({
+                options={reasons.map((c) => ({
                   value: c, label: t(`reasonCode.${c}`),
                 }))}
                 value={reasonCode}

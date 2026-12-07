@@ -17,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
   item: { padding: theme.spacing(1) },
 }));
 
-function AccountCorrectionFilter({ filters, onChangeFilters }) {
+function AccountCorrectionFilter({ filters, onChangeFilters, showReason = true }) {
   const classes = useStyles();
   const modulesManager = useModulesManager();
   const { formatMessage } = useTranslations(MODULE_NAME, modulesManager);
@@ -57,7 +57,7 @@ function AccountCorrectionFilter({ filters, onChangeFilters }) {
 
   return (
     <Grid container className={classes.form}>
-      <ControlledField
+      {showReason && <ControlledField
         module={MODULE_NAME}
         id="AccountCorrectionFilter.reason"
         field={(
@@ -73,7 +73,7 @@ function AccountCorrectionFilter({ filters, onChangeFilters }) {
             />
           </Grid>
         )}
-      />
+      />}
       {textField('hhid', 'accountCorrections.filter.hhid')}
       {textField('accountNumber', 'accountCorrections.filter.accountNumber', 'Icontains')}
       <ControlledField

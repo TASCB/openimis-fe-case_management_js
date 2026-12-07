@@ -237,9 +237,21 @@ export function fetchCasePaymentAccount(groupUuid) {
   return graphql(`query { casePaymentAccount(groupId: "${groupUuid}") { ${fields} } }`, ACTION_TYPE.GET_CASE_ACCOUNT);
 }
 
+export const CHANGE_OF_ACCOUNT_PROJECTION = () => [
+  'id', 'uuid', 'hhid', 'recipientName', 'accountNumber', 'fspName', 'fspType', 'verificationStatus',
+  'locationName', 'waitingForApproval',
+];
+
+export function fetchAccountsToChange(params) {
+  return graphql(
+    formatPageQueryWithCount('accountCorrection', [...params, 'reason: "ANY"'], CHANGE_OF_ACCOUNT_PROJECTION()),
+    ACTION_TYPE.SEARCH_ACCOUNT_CORRECTIONS,
+  );
+}
+
 export function fetchAccountCorrection(uuid) {
   return graphql(
-    formatPageQuery('accountCorrection', [`id: "${uuid}"`], ACCOUNT_CORRECTION_DETAIL_PROJECTION()),
+    formatPageQuery('accountCorrection', [`id: "${uuid}"`, 'reason: "ANY"'], ACCOUNT_CORRECTION_DETAIL_PROJECTION()),
     ACTION_TYPE.GET_ACCOUNT_CORRECTION,
   );
 }

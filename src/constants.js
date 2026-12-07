@@ -46,6 +46,9 @@ export const PRIORITIES = ['LOW', 'NORMAL', 'HIGH', 'URGENT'];
 export const FSP_TYPES = ['BANK', 'MOBILE'];
 export const ACCOUNT_CORRECTION_REASONS = ['WITHDRAWN', 'INVALID_MOBILE', 'PROVIDER_MISMATCH', 'NO_ACCOUNT'];
 export const REASON_NO_ACCOUNT = 'NO_ACCOUNT';
+export const TAB_ACCOUNT_CORRECTIONS = 'corrections';
+export const TAB_CHANGE_OF_ACCOUNT = 'change';
+export const CHANGE_OF_ACCOUNT_REASONS = ['BENEFICIARY_REQUEST', 'ACCOUNT_CLOSED', 'FSP_CHANGED', 'OTHER'];
 export const ROUTE_REF_GROUP = 'individual.route.group';
 
 export const PENDING_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'SUPERSEDED'];

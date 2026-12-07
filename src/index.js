@@ -12,7 +12,7 @@ import CaseManagementMainMenu from './menu/CaseManagementMainMenu';
 import CaseDashboardPage from './pages/CaseDashboardPage';
 import FollowUpsPage from './pages/FollowUpsPage';
 import PendingUpdatesPage from './pages/PendingUpdatesPage';
-import AccountCorrectionsPage from './pages/AccountCorrectionsPage';
+import AccountUpdatesPage from './pages/AccountUpdatesPage';
 import AccountCorrectionDetailPage from './pages/AccountCorrectionDetailPage';
 import CaseGroupTabLabel from './components/CaseGroupTabLabel';
 import CaseGroupTabPanel from './components/CaseGroupTabPanel';
@@ -41,7 +41,7 @@ const DEFAULT_CONFIG = {
     { path: ROUTE_CASE_FOLLOW_UPS, component: FollowUpsPage },
     { path: ROUTE_CASE_PENDING, component: PendingUpdatesPage },
     { path: ROUTE_CASE_DASHBOARD, component: CaseDashboardPage },
-    { path: ROUTE_CASE_ACCOUNT_CORRECTIONS, component: AccountCorrectionsPage },
+    { path: ROUTE_CASE_ACCOUNT_CORRECTIONS, component: AccountUpdatesPage },
     { path: `${ROUTE_CASE_ACCOUNT_CORRECTION}/:account_uuid`,
       component: AccountCorrectionDetailPage },
   ],
