@@ -544,12 +544,12 @@
   "case_management.gql_followup_update_perms": "Case Management | Edit Followup",
   "case_management.gql_pending_update_search_perms": "Case Management | View Pending Household Changes",
   "case_management.gql_pending_update_decide_perms": "Case Management | Decide Pending Household Changes",
-  "case_management.gql_pending_update_tmu_decide_perms": "Case Management | TMU Approval of Pending Household Changes",
+  "case_management.gql_pending_update_tmu_decide_perms": "Case Management | HQ (PCT Officer) Approval of Pending Household Changes",
   "case_management.gql_pending_update_note_perms": "Case Management | Add Note on Pending Household Changes",
   "caseManagement.pending.reviewStage": "Review stage",
   "caseManagement.pending.reviewStage.TMO": "Waiting for TMO",
-  "caseManagement.pending.reviewStage.TMU": "Waiting for TMU",
-  "caseManagement.pendingReview.positive.TMO": "Approve and send to TMU",
+  "caseManagement.pending.reviewStage.TMU": "Waiting for PCT Officer (HQ)",
+  "caseManagement.pendingReview.positive.TMO": "Approve and send to PCT Officer (HQ)",
   "caseManagement.pendingReview.tmoDecision": "Approved by the TMO",
   "caseManagement.pendingReview.noNote": "No note.",
   "caseManagement.pendingReview.notes": "Notes",
@@ -557,5 +557,5 @@
   "caseManagement.pendingReview.addNote": "Add a note (does not approve or reject)",
   "caseManagement.pendingReview.saveNote": "Save note",
   "caseManagement.mutation.addNote": "Add a note on a pending update",
-  "caseManagement.error.CM_WRONG_REVIEW_STAGE": "This update is at another review stage: the TMO approves first, then TMU."
+  "caseManagement.error.CM_WRONG_REVIEW_STAGE": "This update is at another review stage: the TMO approves first, then the PCT Officer (HQ)."
 }
