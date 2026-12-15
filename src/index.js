@@ -21,11 +21,14 @@ import IndividualDeactivateAction from './components/IndividualDeactivateAction'
 import MemberDeactivateAction from './components/MemberDeactivateAction';
 import {
   GROUP_TAB_LABEL_CONTRIBUTION_KEY, GROUP_TAB_PANEL_CONTRIBUTION_KEY, MODULE_NAME,
-  RIGHT_FOLLOWUP_SEARCH, RIGHT_PENDING_SEARCH, RIGHT_ACCOUNT_CORRECTION_SEARCH,
+  RIGHT_FOLLOWUP_SEARCH, RIGHT_PENDING_SEARCH, RIGHT_PENDING_DECIDE, RIGHT_PENDING_TMU_DECIDE,
+  RIGHT_ACCOUNT_CORRECTION_SEARCH,
   RIGHT_CASE_SEARCH,
   ROUTE_CASE_DASHBOARD, ROUTE_CASE_FOLLOW_UPS, ROUTE_CASE_PENDING, ROUTE_CASE_ACCOUNT_CORRECTIONS,
   ROUTE_CASE_ACCOUNT_CORRECTION,
 } from './constants';
+
+const PendingUpdatesTab = () => <PendingUpdatesPage embedded />;
 
 const DEFAULT_CONFIG = {
   translations: [{ key: 'en', messages: flatten(messages_en) }],
@@ -44,6 +47,14 @@ const DEFAULT_CONFIG = {
     { path: ROUTE_CASE_ACCOUNT_CORRECTIONS, component: AccountUpdatesPage },
     { path: `${ROUTE_CASE_ACCOUNT_CORRECTION}/:account_uuid`,
       component: AccountCorrectionDetailPage },
+  ],
+  'approval.ApprovalsTab': [
+    {
+      value: 'caseManagement.pendingUpdates',
+      label: <FormattedMessage module={MODULE_NAME} id="approvalsTab.pendingUpdates" />,
+      filter: (rights) => rights.includes(RIGHT_PENDING_DECIDE) || rights.includes(RIGHT_PENDING_TMU_DECIDE),
+      component: PendingUpdatesTab,
+    },
   ],
   // Registers the top-level sidebar menu. `name` must match the fe-core menus config id.
   'core.MainMenu': [

@@ -29,7 +29,7 @@ const useStyles = makeStyles((theme) => ({
 // whole cycle, e.g. a PAAF checking what happened to a submission.
 const DEFAULT_FILTERS = { status: { value: 'PENDING', filter: 'status: PENDING' } };
 
-function PendingUpdatesPage() {
+function PendingUpdatesPage({ embedded = false }) {
   const intl = useIntl();
   const modulesManager = useModulesManager();
   const classes = useStyles();
@@ -120,8 +120,8 @@ function PendingUpdatesPage() {
   ];
 
   return (
-    <div className={classes.page}>
-      <Helmet title={t('pending.pageTitle')} />
+    <div className={embedded ? undefined : classes.page}>
+      {!embedded && <Helmet title={t('pending.pageTitle')} />}
       <Paper className={classes.paper}>
         <Searcher
           key={reset}

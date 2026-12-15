@@ -236,6 +236,7 @@
       }
     }
   },
+  "caseManagement.approvalsTab.pendingUpdates": "Pending updates",
   "caseManagement.accountCorrection.accountName": "Account name",
   "caseManagement.accountCorrection.action.back": "Back to list",
   "caseManagement.accountCorrection.action.editDetails": "Edit payment details",
