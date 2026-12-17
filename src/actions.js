@@ -18,7 +18,7 @@ const FOLLOW_UP_PROJECTION = () => [
 // `changes` is resolved per row (task payload or history); fine at page sizes of 10-100.
 const PENDING_PROJECTION = () => [
   'id', 'uuid', 'updateType', 'status', 'severity', 'summary', 'objectId', 'dateCreated',
-  'isProposal', 'channel', 'changes', 'resolvedAt', 'reviewStage', 'notes', 'tmoDecision',
+  'isProposal', 'channel', 'changes', 'resolvedAt', 'reviewStage', 'notes', 'tmoDecision', 'accountCheck',
   'submittedBy { id username iUser { otherNames lastName } }', 'group { id uuid code }',
 ];
 

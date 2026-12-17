@@ -132,6 +132,7 @@ function PendingReviewDialog({
   const decidable = canDecide && row.status === 'PENDING';
   const notes = parseJson(row.notes) ?? [];
   const tmoDecision = parseJson(row.tmoDecision);
+  const accountCheck = parseJson(row.accountCheck);
   const when = (iso) => (iso ? formatDateTimeFromISO(modulesManager, intl, iso) : '');
   const positiveKey = row.status === 'PENDING' && row.reviewStage === 'TMO'
     ? 'pendingReview.positive.TMO' : `pendingReview.positive.${kind}`;
@@ -249,6 +250,15 @@ function PendingReviewDialog({
           <div className={classes.quote}>
             <div className={classes.noteMeta}>{`${tmoDecision.by_name || ''} · ${when(tmoDecision.at)}`}</div>
             {tmoDecision.note || t('pendingReview.noNote')}
+          </div>
+        </PreviewSection>
+      )}
+      {!!accountCheck && (
+        <PreviewSection label={t('pendingReview.accountCheck')}>
+          <div className={classes.quote}>
+            {t(`pendingReview.accountCheck.${accountCheck.applied ? `applied.${accountCheck.applied}` : accountCheck.result}`)}
+            {!!accountCheck.provider_name && <div className={classes.noteMeta}>{accountCheck.provider_name}</div>}
+            {!!accountCheck.reason && <div className={classes.noteMeta}>{accountCheck.reason}</div>}
           </div>
         </PreviewSection>
       )}
