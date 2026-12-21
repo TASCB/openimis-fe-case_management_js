@@ -54,7 +54,7 @@ export const CHANGE_OF_ACCOUNT_REASONS = ['BENEFICIARY_REQUEST', 'ACCOUNT_CLOSED
 export const ROUTE_REF_GROUP = 'individual.route.group';
 
 export const PENDING_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'SUPERSEDED'];
-export const CHANNELS = ['MOBILE', 'WEB'];
+export const CHANNELS = ['MOBILE', 'WEB', 'IMPORT', 'SYSTEM'];
 export const SEVERITIES = ['CRITICAL', 'WARNING', 'INFO'];
 // A proposal waits in a task and changes nothing until decided; the rest were already applied.
 export const PENDING_KINDS = ['PROPOSAL', 'APPLIED'];

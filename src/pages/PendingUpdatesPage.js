@@ -6,7 +6,7 @@ import { makeStyles } from '@material-ui/core/styles';
 import _debounce from 'lodash/debounce';
 import {
   formatDateTimeFromISO, formatMessage, formatMessageWithValues, Helmet, journalize, Searcher,
-  useModulesManager,
+  useHistory, useModulesManager,
 } from '@openimis/fe-core';
 import { addPendingUpdateNote, decidePendingUpdate, fetchPendingUpdates } from '../actions';
 import PendingReviewDialog, { fieldLabel, parseJson, userName } from '../components/PendingReviewDialog';
@@ -37,6 +37,7 @@ function PendingUpdatesPage({ embedded = false }) {
   const intl = useIntl();
   const modulesManager = useModulesManager();
   const classes = useStyles();
+  const history = useHistory();
   const dispatch = useDispatch();
   const state = useSelector((s) => s.caseManagement);
   const rights = useSelector((s) => s.core?.user?.i_user?.rights ?? []);
@@ -129,7 +130,7 @@ function PendingUpdatesPage({ embedded = false }) {
           key={reset}
           module={MODULE_NAME}
           FilterPane={PendingUpdateFilter}
-          defaultFilters={DEFAULT_FILTERS}
+          defaultFilters={history.location.state?.pendingFilters ?? DEFAULT_FILTERS}
           fetch={fetch}
           items={state?.pending ?? []}
           itemsPageInfo={state?.pendingPageInfo}

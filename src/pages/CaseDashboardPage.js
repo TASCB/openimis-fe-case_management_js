@@ -29,7 +29,8 @@ import {
 
 import { fetchCaseSummary } from '../actions';
 import {
-  MODULE_NAME, ROUTE_CASE_ACCOUNT_CORRECTIONS, RIGHT_CASE_SEARCH,
+  MODULE_NAME, RIGHT_ACCOUNT_CORRECTION_SEARCH, RIGHT_CASE_REPORTS, RIGHT_CASE_SEARCH, RIGHT_FOLLOWUP_SEARCH,
+  RIGHT_PENDING_SEARCH, ROUTE_CASE_ACCOUNT_CORRECTIONS, ROUTE_CASE_FOLLOW_UPS, ROUTE_CASE_PENDING,
 } from '../constants';
 
 const FOLLOW_UP_FLOW = [
@@ -76,13 +77,21 @@ function CaseDashboardPage() {
 
   if (!rights.includes(RIGHT_CASE_SEARCH)) return null;
 
-  const goCorrections = () => history.push(`/${ROUTE_CASE_ACCOUNT_CORRECTIONS}`);
+  // Every figure opens the list behind it, filtered the same way, when the user may open that list.
+  const link = (right, pathname, state, search) => (rights.includes(right)
+    ? () => history.push({ pathname: `/${pathname}`, search, state }) : null);
+  const only = (id, value, filter = `${id}: ${value}`) => ({ [id]: { value, filter } });
+  const toPending = (filters) => link(RIGHT_PENDING_SEARCH, ROUTE_CASE_PENDING, { pendingFilters: filters });
+  const toFollowUps = (filters) => link(RIGHT_FOLLOWUP_SEARCH, ROUTE_CASE_FOLLOW_UPS, { followUpFilters: filters });
+  const toReport = (report, filters = {}) => link(RIGHT_CASE_REPORTS, 'reports', { caseReportFilters: filters },
+    `?tab=caseManagement&report=${report}`);
 
   const cards = [
-    ['dashboard.openCorrections', summary?.openCorrections, goCorrections],
-    ['dashboard.openFollowUps', summary?.openFollowUps, null],
-    ['dashboard.overdueFollowUps', summary?.overdueFollowUps, null],
-    ['dashboard.pendingUpdates', summary?.pendingUpdates, null],
+    ['dashboard.openCorrections', summary?.openCorrections,
+      link(RIGHT_ACCOUNT_CORRECTION_SEARCH, ROUTE_CASE_ACCOUNT_CORRECTIONS)],
+    ['dashboard.openFollowUps', summary?.openFollowUps, toFollowUps(only('openOnly', true))],
+    ['dashboard.overdueFollowUps', summary?.overdueFollowUps, toFollowUps(only('overdueOnly', true))],
+    ['dashboard.pendingUpdates', summary?.pendingUpdates, toPending(only('status', 'PENDING'))],
   ];
 
   const counts = (rows) => Object.fromEntries((rows ?? []).map((r) => [r.status, r.count]));
@@ -91,9 +100,11 @@ function CaseDashboardPage() {
 
   const followUpStages = FOLLOW_UP_FLOW.map(([code, icon]) => ({
     key: code, icon, label: t(`followUpStatus.${code}`), value: followUpCounts[code] ?? 0,
+    onClick: toFollowUps(only('status', code)),
   }));
   const pendingStages = PENDING_FLOW.map(([code, icon]) => ({
     key: code, icon, label: t(`pendingStatus.${code}`), value: pendingCounts[code] ?? 0,
+    onClick: toPending(only('status', code)),
   }));
 
   const channelCounts = Object.fromEntries(
@@ -101,12 +112,22 @@ function CaseDashboardPage() {
   );
   const channelStages = CHANNEL_FLOW.map(([code, icon]) => ({
     key: code, icon, label: t(`pending.channel.${code}`), value: channelCounts[code] ?? 0,
+    onClick: code === 'null' ? null : toPending({ ...only('status', 'PENDING'), ...only('channel', code) }),
   }));
 
   const caseloadStages = [
-    { key: 'changes', icon: <AssignmentIcon />, label: t('dashboard.paymentChanges'), value: summary?.paymentChanges ?? 0 },
-    { key: 'households', icon: <BlockIcon />, label: t('dashboard.householdsDeactivated'), value: summary?.householdsDeactivated ?? 0 },
-    { key: 'members', icon: <HighlightOffIcon />, label: t('dashboard.membersDeactivated'), value: summary?.membersDeactivated ?? 0 },
+    {
+      key: 'changes', icon: <AssignmentIcon />, label: t('dashboard.paymentChanges'),
+      value: summary?.paymentChanges ?? 0, onClick: toReport('accountChanges'),
+    },
+    {
+      key: 'households', icon: <BlockIcon />, label: t('dashboard.householdsDeactivated'),
+      value: summary?.householdsDeactivated ?? 0, onClick: toReport('exits', { levels: 'HOUSEHOLD' }),
+    },
+    {
+      key: 'members', icon: <HighlightOffIcon />, label: t('dashboard.membersDeactivated'),
+      value: summary?.membersDeactivated ?? 0, onClick: toReport('exits', { levels: 'MEMBER' }),
+    },
   ];
 
   return (

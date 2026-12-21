@@ -5,7 +5,7 @@ import { Button, Chip, Paper } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import _debounce from 'lodash/debounce';
 import {
-  formatMessage, formatMessageWithValues, Helmet, journalize, Searcher,
+  formatMessage, formatMessageWithValues, Helmet, journalize, Searcher, useHistory,
 } from '@openimis/fe-core';
 import { fetchFollowUps, updateFollowUpRemark } from '../actions';
 import FollowUpDialog from '../components/FollowUpDialog';
@@ -29,6 +29,7 @@ const PRIORITY_COLOR = { URGENT: 'secondary', HIGH: 'secondary', NORMAL: 'primar
 function FollowUpsPage() {
   const intl = useIntl();
   const classes = useStyles();
+  const history = useHistory();
   const dispatch = useDispatch();
   const state = useSelector((s) => s.caseManagement);
   const rights = useSelector((s) => s.core?.user?.i_user?.rights ?? []);
@@ -103,6 +104,7 @@ function FollowUpsPage() {
           key={reset}
           module={MODULE_NAME}
           FilterPane={FollowUpFilter}
+          defaultFilters={history.location.state?.followUpFilters}
           fetch={fetch}
           items={state?.followUps ?? []}
           itemsPageInfo={state?.followUpsPageInfo}

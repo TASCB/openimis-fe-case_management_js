@@ -65,26 +65,29 @@ function FollowUpFilter({ filters, onChangeFilters }) {
           )}
         />
       ))}
-      <ControlledField
-        module={MODULE_NAME}
-        id="FollowUpFilter.overdueOnly"
-        field={(
-          <Grid item xs={12} sm={6} md className={`${classes.item} ${classes.checkbox}`}>
-            <FormControlLabel
-              label={formatMessage('followUpFilter.overdueOnly')}
-              control={(
-                <Checkbox
-                  color="primary"
-                  checked={!!filters?.overdueOnly?.value}
-                  onChange={(e) => onChangeFilters([{
-                    id: 'overdueOnly', value: e.target.checked, filter: e.target.checked ? 'overdueOnly: true' : '',
-                  }])}
-                />
-              )}
-            />
-          </Grid>
-        )}
-      />
+      {['openOnly', 'overdueOnly'].map((id) => (
+        <ControlledField
+          key={id}
+          module={MODULE_NAME}
+          id={`FollowUpFilter.${id}`}
+          field={(
+            <Grid item xs={12} sm={6} md className={`${classes.item} ${classes.checkbox}`}>
+              <FormControlLabel
+                label={formatMessage(`followUpFilter.${id}`)}
+                control={(
+                  <Checkbox
+                    color="primary"
+                    checked={!!filters?.[id]?.value}
+                    onChange={(e) => onChangeFilters([{
+                      id, value: e.target.checked, filter: e.target.checked ? `${id}: true` : '',
+                    }])}
+                  />
+                )}
+              />
+            </Grid>
+          )}
+        />
+      ))}
     </Grid>
   );
 }

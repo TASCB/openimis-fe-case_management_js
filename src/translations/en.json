@@ -631,6 +631,7 @@
   "caseManagement.accountCorrection.details.title": "Account details",
   "caseManagement.followUpFilter.household": "Household code",
   "caseManagement.followUpFilter.overdueOnly": "Overdue only",
+  "caseManagement.followUpFilter.openOnly": "Open only",
   "caseManagement.followUpFilter.status": "Status",
   "caseManagement.followUpFilter.status.null": "Any",
   "caseManagement.followUpFilter.category": "Category",
