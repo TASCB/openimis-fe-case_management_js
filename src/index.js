@@ -22,7 +22,7 @@ import MemberDeactivateAction from './components/MemberDeactivateAction';
 import { CASE_REPORTS } from './components/reports/CaseReport';
 import {
   GROUP_TAB_LABEL_CONTRIBUTION_KEY, GROUP_TAB_PANEL_CONTRIBUTION_KEY, MODULE_NAME,
-  RIGHT_FOLLOWUP_SEARCH, RIGHT_PENDING_SEARCH, RIGHT_PENDING_DECIDE, RIGHT_PENDING_TMU_DECIDE,
+  RIGHT_FOLLOWUP_SEARCH, RIGHT_PENDING_SEARCH, RIGHT_PENDING_DECIDE, RIGHT_PENDING_TMU_DECIDE, RIGHT_PENDING_PAYMENT_DECIDE,
   RIGHT_ACCOUNT_CORRECTION_SEARCH,
   RIGHT_CASE_SEARCH, RIGHT_CASE_REPORTS,
   ROUTE_CASE_DASHBOARD, ROUTE_CASE_FOLLOW_UPS, ROUTE_CASE_PENDING, ROUTE_CASE_ACCOUNT_CORRECTIONS,
@@ -53,7 +53,8 @@ const DEFAULT_CONFIG = {
     {
       value: 'caseManagement.pendingUpdates',
       label: <FormattedMessage module={MODULE_NAME} id="approvalsTab.pendingUpdates" />,
-      filter: (rights) => rights.includes(RIGHT_PENDING_DECIDE) || rights.includes(RIGHT_PENDING_TMU_DECIDE),
+      filter: (rights) => [RIGHT_PENDING_DECIDE, RIGHT_PENDING_TMU_DECIDE, RIGHT_PENDING_PAYMENT_DECIDE]
+        .some((right) => rights.includes(right)),
       component: PendingUpdatesTab,
     },
   ],

@@ -153,7 +153,7 @@ function PendingReviewDialog({
       <div className={p.tags}>
         <span className={p.statusTag}>
           {row.status === 'PENDING' && row.reviewStage
-            ? t(`pending.reviewStage.${row.reviewStage}`) : t(`pending.status.${row.status}`)}
+            ? t(`pending.waitingFor.${row.waitingFor}`) : t(`pending.status.${row.status}`)}
         </span>
         <span className={p.tag}>{t(`pending.kind.${kind}`)}</span>
         {row.severity === 'CRITICAL' && <span className={classes.criticalTag}>{t('pending.severity.CRITICAL')}</span>}

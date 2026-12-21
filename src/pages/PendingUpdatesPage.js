@@ -14,7 +14,7 @@ import PendingUpdateFilter from '../components/PendingUpdateFilter';
 import { parseCaseError } from '../utils/errors';
 import {
   CASE_DEBOUNCE_TIME, CASE_DEFAULT_PAGE_SIZE, CASE_ROWS_PER_PAGE_OPTIONS, MODULE_NAME,
-  RIGHT_PENDING_DECIDE, RIGHT_PENDING_NOTE, RIGHT_PENDING_TMU_DECIDE,
+  RIGHT_PENDING_DECIDE, RIGHT_PENDING_NOTE, RIGHT_PENDING_PAYMENT_DECIDE, RIGHT_PENDING_TMU_DECIDE,
 } from '../constants';
 
 const useStyles = makeStyles((theme) => ({
@@ -29,6 +29,10 @@ const useStyles = makeStyles((theme) => ({
 // whole cycle, e.g. a PAAF checking what happened to a submission.
 const DEFAULT_FILTERS = { status: { value: 'PENDING', filter: 'status: PENDING' } };
 
+const DECIDE_RIGHT = {
+  TMO: RIGHT_PENDING_DECIDE, PCT_OFFICER: RIGHT_PENDING_TMU_DECIDE, E_PAYMENT_OFFICER: RIGHT_PENDING_PAYMENT_DECIDE,
+};
+
 function PendingUpdatesPage({ embedded = false }) {
   const intl = useIntl();
   const modulesManager = useModulesManager();
@@ -36,9 +40,7 @@ function PendingUpdatesPage({ embedded = false }) {
   const dispatch = useDispatch();
   const state = useSelector((s) => s.caseManagement);
   const rights = useSelector((s) => s.core?.user?.i_user?.rights ?? []);
-  const canDecide = (row) => rights.includes(
-    row?.reviewStage === 'TMU' ? RIGHT_PENDING_TMU_DECIDE : RIGHT_PENDING_DECIDE,
-  );
+  const canDecide = (row) => rights.includes(DECIDE_RIGHT[row?.waitingFor] ?? RIGHT_PENDING_DECIDE);
   const canNote = rights.includes(RIGHT_PENDING_NOTE);
   const submitting = state?.submittingMutation;
   const prevSubmitting = useRef();
@@ -86,7 +88,7 @@ function PendingUpdatesPage({ embedded = false }) {
   ));
 
   const statusText = (r) => (r.status === 'PENDING' && r.reviewStage
-    ? t(`pending.reviewStage.${r.reviewStage}`) : t(`pending.status.${r.status}`));
+    ? t(`pending.waitingFor.${r.waitingFor}`) : t(`pending.status.${r.status}`));
 
   const headers = () => [
     'pending.household', 'pending.type', 'pending.summary', 'pending.submittedBy', 'pending.date',
