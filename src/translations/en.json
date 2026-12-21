@@ -611,6 +611,7 @@
   "caseManagement.pending.view": "View",
   "caseManagement.pendingReview.submitted": "Submitted by {user} on {date}",
   "caseManagement.pendingReview.explain.PROPOSAL": "Nothing has changed yet. Approving applies this change to the record; rejecting discards it and the submitter sees your note.",
+  "caseManagement.pendingReview.viewOnly": "Waiting for a decision. You can follow it here but you can't approve or reject it.",
   "caseManagement.pendingReview.explain.APPLIED": "This change is already in the record. Acknowledge to close it, or flag it to open a data-quality follow-up. Flagging does not undo the change.",
   "caseManagement.pendingReview.applyFailed": "This change was approved but the record does not hold it ({fields}). A data-quality follow-up was opened.",
   "caseManagement.pendingReview.field": "Field",

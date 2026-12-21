@@ -211,7 +211,10 @@ function PendingReviewDialog({
         </>
       )}
     >
-      <Alert severity="info">{t(`pendingReview.explain.${kind}`)}</Alert>
+      {decidable && <Alert severity="info">{t(`pendingReview.explain.${kind}`)}</Alert>}
+      {!decidable && row.status === 'PENDING' && (
+        <Alert severity="info">{t('pendingReview.viewOnly')}</Alert>
+      )}
       {summary.apply_failed && (
         <Alert severity="error" className={classes.alert}>
           {formatMessageWithValues(intl, MODULE_NAME, 'pendingReview.applyFailed', {
