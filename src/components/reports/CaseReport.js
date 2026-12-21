@@ -6,7 +6,7 @@ import {
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import {
-  ConstantBasedPicker, decodeId, formatDateFromISO, formatDateTimeFromISO, historyPush, NumberInput,
+  ConstantBasedPicker, decodeId, formatDateFromISO, historyPush, NumberInput,
   ProgressOrError, PublishedComponent, SearcherPane, Table, TextInput, useHistory, useModulesManager,
   useTranslations,
 } from '@openimis/fe-core';
@@ -17,20 +17,30 @@ import {
 import { fetchCaseReport } from '../../actions';
 
 const PAGE_SIZES = [25, 50, 100];
-const TIME_COLUMNS = ['submitted', 'resolved', 'at', 'reactivated_at', 'generated'];
+const TIME_COLUMNS = ['submitted', 'at', 'generated'];
 const DATE_COLUMNS = ['effective', 'date_of_death'];
-const CODED_COLUMNS = ['type', 'status', 'stage', 'channel', 'change', 'level', 'mode', 'flag', 'item_status',
-  'pre_audit'];
+const CODED_COLUMNS = ['type', 'channel', 'change'];
+const DEFAULT_FILTERS = { beforePayment: { days: 14 } };
+const DEFAULT_DAYS_BACK = 30;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const useStyles = makeStyles((theme) => ({
-  paper: theme.paper.paper,
+  paper: { ...theme.paper.paper, '& table tfoot': { display: 'table-footer-group' } },
   item: theme.paper.item,
   paperHeader: theme.paper.header,
   paperHeaderTitle: theme.paper.title,
   paperHeaderAction: { ...theme.paper.action, display: 'flex', justifyContent: 'flex-end', alignItems: 'center' },
   help: { color: theme.palette.grey[600], fontSize: '0.8125rem', padding: theme.spacing(1, 2) },
+  nowrap: { whiteSpace: 'nowrap' },
+  sub: { display: 'block', color: theme.palette.grey[600], fontSize: '0.75rem' },
+  changes: { display: 'block', minWidth: 200 },
+  line: { display: 'block' },
 }));
+
+const humanize = (code) => {
+  const words = String(code).replace(/^json_ext\./, '').replace(/_/g, ' ').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
 
 const csvName = (kind) => `case-management-${kind}-${new Date().toISOString().slice(0, 10)}.csv`;
 
@@ -69,7 +79,8 @@ function CaseReport({ kind, initialFilters }) {
   const modulesManager = useModulesManager();
   const { formatMessage, formatMessageWithValues } = useTranslations(MODULE_NAME, modulesManager);
   const keys = CASE_REPORT_FILTERS[kind];
-  const [filters, setFilters] = useState(initialFilters ?? {});
+  const defaults = DEFAULT_FILTERS[kind] ?? {};
+  const [filters, setFilters] = useState({ ...defaults, ...(initialFilters ?? {}) });
   const [applied, setApplied] = useState(filters);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -94,18 +105,76 @@ function CaseReport({ kind, initialFilters }) {
     return () => { live = false; };
   }, [kind, applied, page, pageSize]);
 
+  const label = (prefix, code) => intl.formatMessage(
+    { id: `${MODULE_NAME}.${prefix}.${code}`, defaultMessage: humanize(code) },
+  );
+  const fieldLabel = (field) => label('field', String(field).replace(/^json_ext\./, ''));
+  const when = (iso) => (iso
+    ? `${formatDateFromISO(modulesManager, intl, iso)} ${String(iso).slice(11, 16)}`.trim() : '');
+  const sub = (text) => (text ? <span className={classes.sub}>{text}</span> : null);
+  const show = (v) => (v === null || v === undefined || v === '' ? '—' : String(v));
+
+  const decision = (row) => (
+    <span>
+      {label('report.value', row.decision)}
+      {sub([row.decided_by, when(row.resolved)].filter(Boolean).join(' · '))}
+      {row.tmo_by && sub(formatMessageWithValues('report.tmoStep', { who: row.tmo_by, when: when(row.tmo_at) }))}
+    </span>
+  );
+
+  const changes = (list) => (
+    <span className={classes.changes}>
+      {(list ?? []).map((c) => (
+        <span key={c.field} className={classes.line}>
+          {`${fieldLabel(c.field)}: ${show(c.before)} → ${show(c.after)}`}
+        </span>
+      ))}
+    </span>
+  );
+
   const value = (column) => (row) => {
     const v = row[column];
+    if (column === 'decision') return decision(row);
+    if (column === 'changes' || column === 'fields') return changes(v);
+    if (column === 'reactivated') {
+      return v ? <span className={classes.nowrap}>{when(v)}{sub(row.reactivated_by)}</span> : '';
+    }
     if (v === null || v === undefined || v === '') return '';
-    if (TIME_COLUMNS.includes(column)) return formatDateTimeFromISO(modulesManager, intl, v);
-    if (DATE_COLUMNS.includes(column)) return formatDateFromISO(modulesManager, intl, v);
+    if (column === 'district') return <span>{v}{sub(row.village)}</span>;
+    if (column === 'hhid') return <span className={classes.nowrap}>{v}</span>;
+    if (TIME_COLUMNS.includes(column)) {
+      return (
+        <span className={classes.nowrap}>
+          {formatDateFromISO(modulesManager, intl, v)}
+          {sub(String(v).slice(11, 16))}
+        </span>
+      );
+    }
+    if (DATE_COLUMNS.includes(column)) {
+      return <span className={classes.nowrap}>{formatDateFromISO(modulesManager, intl, v)}</span>;
+    }
+    if (column === 'reason') return <span>{label('reasonCode', v)}{sub(row.reason_text)}</span>;
+    if (column === 'exit') return <span>{label('report.value', v)}{sub(label('report.value', row.mode))}</span>;
+    if (column === 'flag') {
+      return (
+        <span>
+          {label('report.value', v)}
+          {row.days_before !== null && sub(formatMessageWithValues('report.daysBefore', { days: row.days_before }))}
+        </span>
+      );
+    }
+    if (column === 'account') {
+      return (
+        <span>
+          {formatMessage(`report.verification.${v}`)}
+          {row.pre_audit && sub(`${formatMessage('report.col.pre_audit')}: ${label('report.value', row.pre_audit)}`)}
+        </span>
+      );
+    }
     if (column === 'amount') return Number(v).toLocaleString();
     if (column === 'change_vs_previous') return `${v > 0 ? '+' : ''}${v}%`;
-    if (column === 'verification') return formatMessage(`report.verification.${v}`);
     if (typeof v === 'boolean') return formatMessage(v ? 'report.yes' : 'report.no');
-    if (CODED_COLUMNS.includes(column)) {
-      return intl.formatMessage({ id: `${MODULE_NAME}.report.value.${v}`, defaultMessage: String(v) });
-    }
+    if (CODED_COLUMNS.includes(column)) return label('report.value', v);
     return String(v);
   };
 
@@ -131,9 +200,18 @@ function CaseReport({ kind, initialFilters }) {
     else setError(formatMessage('report.exportFailed'));
   };
 
+  const period = () => {
+    const to = applied.dateTo || new Date().toISOString().slice(0, 10);
+    const from = applied.dateFrom || new Date(new Date(to).getTime() - DEFAULT_DAYS_BACK * 86400000)
+      .toISOString().slice(0, 10);
+    return `${formatDateFromISO(modulesManager, intl, from)} – ${formatDateFromISO(modulesManager, intl, to)}`;
+  };
+  const title = kind === 'byDistrict'
+    ? formatMessageWithValues('report.withPeriod', { title: formatMessage(`report.${kind}`), period: period() })
+    : formatMessage(`report.${kind}`);
   const set = (key) => (v) => setFilters({ ...filters, [key]: v ?? '' });
   const apply = () => { setPage(0); setApplied({ ...filters }); };
-  const reset = () => { setFilters({}); setPage(0); setApplied({}); };
+  const reset = () => { setFilters(defaults); setPage(0); setApplied(defaults); };
   const cell = (key, children) => (
     <Grid key={key} item xs={12} sm={6} md={3} className={classes.item}>{children}</Grid>
   );
@@ -222,8 +300,8 @@ function CaseReport({ kind, initialFilters }) {
       <Paper className={classes.paper}>
         <Grid container alignItems="center" className={classes.paperHeader}>
           <Grid item xs={8} className={classes.paperHeaderTitle}>
-            {formatMessageWithValues('report.heading', {
-              title: formatMessage(`report.${kind}`), count: data ? data.total.toLocaleString() : '…',
+            {waitsForWindow ? title : formatMessageWithValues('report.heading', {
+              title, count: data ? data.total.toLocaleString() : '…',
             })}
           </Grid>
           <Grid item xs={4} className={classes.paperHeaderAction}>

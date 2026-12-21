@@ -349,7 +349,12 @@
         "pending_over_14_days": "Pending > 14 days",
         "account_changes": "Account changes",
         "exits": "Exits",
-        "change_vs_previous": "Change vs previous period"
+        "change_vs_previous": "Change vs previous period",
+        "decision": "Decision",
+        "exit": "Exit",
+        "reactivated": "Reactivated",
+        "account": "Account check",
+        "updates": "Updates"
       },
       "value": {
         "PAYMENT_CHANGE": "Payment change",
@@ -398,7 +403,10 @@
       "accountChanges.help": "Every payment-account change. Double-click a row to open the household.",
       "exits.help": "Households and members taken out of the programme, and any reactivation.",
       "beforePayment.help": "Payees whose data changed shortly before the window's list was made, or whose update was still waiting.",
-      "byDistrict.help": "Updates per district for the period (default: last 30 days). Double-click a district to see its updates."
+      "byDistrict.help": "Updates per district for the period (default: last 30 days). Double-click a district to see its updates.",
+      "tmoStep": "TMO: {who} · {when}",
+      "daysBefore": "{days, plural, one {# day} other {# days}} before the list",
+      "withPeriod": "{title}, {period}"
     }
   },
   "caseManagement.approvalsTab.pendingUpdates": "Pending updates",
