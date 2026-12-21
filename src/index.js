@@ -1,7 +1,7 @@
 /* eslint-disable import/prefer-default-export */
 import React from 'react';
 import {
-  Assignment, NotificationImportant, AccountBalanceWallet, Dashboard as DashboardIcon,
+  Assignment, NotificationImportant, AccountBalanceWallet, Dashboard as DashboardIcon, FolderShared,
 } from '@material-ui/icons';
 import { FormattedMessage } from '@openimis/fe-core';
 import flatten from 'flat';
@@ -19,11 +19,12 @@ import CaseGroupTabPanel from './components/CaseGroupTabPanel';
 import HouseholdDeactivateAction from './components/HouseholdDeactivateAction';
 import IndividualDeactivateAction from './components/IndividualDeactivateAction';
 import MemberDeactivateAction from './components/MemberDeactivateAction';
+import { CASE_REPORTS } from './components/reports/CaseReport';
 import {
   GROUP_TAB_LABEL_CONTRIBUTION_KEY, GROUP_TAB_PANEL_CONTRIBUTION_KEY, MODULE_NAME,
   RIGHT_FOLLOWUP_SEARCH, RIGHT_PENDING_SEARCH, RIGHT_PENDING_DECIDE, RIGHT_PENDING_TMU_DECIDE,
   RIGHT_ACCOUNT_CORRECTION_SEARCH,
-  RIGHT_CASE_SEARCH,
+  RIGHT_CASE_SEARCH, RIGHT_CASE_REPORTS,
   ROUTE_CASE_DASHBOARD, ROUTE_CASE_FOLLOW_UPS, ROUTE_CASE_PENDING, ROUTE_CASE_ACCOUNT_CORRECTIONS,
   ROUTE_CASE_ACCOUNT_CORRECTION,
 } from './constants';
@@ -54,6 +55,25 @@ const DEFAULT_CONFIG = {
       label: <FormattedMessage module={MODULE_NAME} id="approvalsTab.pendingUpdates" />,
       filter: (rights) => rights.includes(RIGHT_PENDING_DECIDE) || rights.includes(RIGHT_PENDING_TMU_DECIDE),
       component: PendingUpdatesTab,
+    },
+  ],
+  'report.ReportTabs': [
+    {
+      key: 'caseManagement',
+      module: MODULE_NAME,
+      label: 'report.section',
+      rights: [RIGHT_CASE_REPORTS],
+      position: 4,
+      reports: CASE_REPORTS,
+    },
+  ],
+  'invoice.MainMenu': [
+    {
+      text: <FormattedMessage module={MODULE_NAME} id="report.section" />,
+      icon: <FolderShared />,
+      route: '/reports?tab=caseManagement',
+      filter: (rights) => rights.includes(RIGHT_CASE_REPORTS),
+      id: 'caseManagement.reportsTab',
     },
   ],
   // Registers the top-level sidebar menu. `name` must match the fe-core menus config id.

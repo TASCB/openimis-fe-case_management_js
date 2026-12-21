@@ -290,3 +290,17 @@ export function fetchCaseSummary() {
 export function fetchPaymentProviders() {
   return graphql('query { casePaymentProviders { name fspCode fspType } }', ACTION_TYPE.SEARCH_PROVIDERS);
 }
+
+export function fetchCaseReport(kind, filters, { page, pageSize, exportCsv } = {}) {
+  const args = [
+    `kind: "${kind}"`,
+    `filters: ${JSON.stringify(JSON.stringify(filters ?? {}))}`,
+    exportCsv ? 'export: true' : `page: ${page || 0}, pageSize: ${pageSize || 25}`,
+  ].join(', ');
+  return async (dispatch) => {
+    const r = await dispatch(graphql(`{ caseReport(${args}) }`, ACTION_TYPE.CASE_REPORT));
+    const raw = r?.error ? null : r?.payload?.data?.caseReport;
+    if (!raw) return null;
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  };
+}

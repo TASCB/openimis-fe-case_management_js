@@ -26,6 +26,7 @@ export const RIGHT_ACCOUNT_CORRECTION_SEARCH = 290205;
 export const RIGHT_PENDING_DECIDE = 290502;
 export const RIGHT_PENDING_TMU_DECIDE = 290503;
 export const RIGHT_PENDING_NOTE = 290504;
+export const RIGHT_CASE_REPORTS = 290601;
 export const REVIEW_STAGES = ['TMO', 'TMU'];
 
 export const CASE_DEFAULT_PAGE_SIZE = 10;
@@ -60,3 +61,21 @@ export const PENDING_KINDS = ['PROPOSAL', 'APPLIED'];
 // Default width for every dialog in this module. Kept in one place so the module
 // stays visually consistent and the size is a single edit, not six.
 export const CASE_DIALOG_MAX_WIDTH = 'md';
+
+export const CASE_REPORT_PICKERS = {
+  types: ['PAYMENT_CHANGE', 'HOUSEHOLD_UPDATE', 'MEMBER_UPDATE', 'REPRESENTATIVE_CHANGE', 'DEACTIVATION'],
+  statuses: PENDING_STATUSES,
+  channels: ['WEB', 'MOBILE', 'IMPORT', 'SYSTEM'],
+  stages: ['TMO', 'TMU'],
+  changeTypes: ['ACCOUNT_NUMBER', 'PROVIDER', 'ACCOUNT_NAME', 'CONTACT_PHONE', 'PRIMARY_FLAG', 'MULTIPLE',
+    'ACCOUNT_ADDED'],
+  levels: ['HOUSEHOLD', 'MEMBER'],
+  modes: DEACTIVATION_MODES,
+};
+export const CASE_REPORT_FILTERS = {
+  dataUpdates: ['dateFrom', 'dateTo', 'district', 'search', 'types', 'statuses', 'channels', 'stages', 'material'],
+  accountChanges: ['dateFrom', 'dateTo', 'district', 'search', 'changeTypes', 'channels', 'material'],
+  exits: ['dateFrom', 'dateTo', 'district', 'search', 'levels', 'modes', 'stillInactive'],
+  beforePayment: ['paymentCycle', 'days', 'district', 'search', 'types'],
+  byDistrict: ['dateFrom', 'dateTo', 'district'],
+};

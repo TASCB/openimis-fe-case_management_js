@@ -12,6 +12,7 @@ const withUuid = (items) => (items ?? []).map((item) => (
 
 export const ACTION_TYPE = {
   MUTATION: 'CASE_MUTATION',
+  CASE_REPORT: 'CASE_REPORT',
   SEARCH_AUDITS: 'CASE_AUDITS',
   SEARCH_FOLLOW_UPS: 'CASE_FOLLOW_UPS',
   SEARCH_PROVIDERS: 'CASE_PAYMENT_PROVIDERS',
