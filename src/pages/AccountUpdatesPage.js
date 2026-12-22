@@ -4,13 +4,16 @@ import { useIntl } from 'react-intl';
 import {
   Chip, Grid, Paper, Tab,
 } from '@material-ui/core';
+import GetAppIcon from '@material-ui/icons/GetApp';
 import { makeStyles } from '@material-ui/core/styles';
 import {
-  formatDateTimeFromISO, formatMessage, formatMessageWithValues, Helmet, historyPush, PublishedComponent, Searcher,
-  useModulesManager,
+  coreAlert, downloadExport, formatDateTimeFromISO, formatMessage, formatMessageWithValues, Helmet, historyPush,
+  PublishedComponent, Searcher, useModulesManager,
 } from '@openimis/fe-core';
 
-import { fetchAccountCorrections, fetchAccountsToChange, fetchHouseholdsWithoutAccount } from '../actions';
+import {
+  exportAccountCorrections, fetchAccountCorrections, fetchAccountsToChange, fetchHouseholdsWithoutAccount,
+} from '../actions';
 import AccountCorrectionFilter from '../components/AccountCorrectionFilter';
 import {
   CASE_DEFAULT_PAGE_SIZE, CASE_ROWS_PER_PAGE_OPTIONS, MODULE_NAME, REASON_NO_ACCOUNT,
@@ -34,6 +37,7 @@ const CORRECTIONS_FILTERS_KEY = 'caseManagementAccountCorrections';
 const CHANGE_FILTERS_KEY = 'caseManagementChangeOfAccount';
 
 const ChangeOfAccountFilter = (props) => <AccountCorrectionFilter {...props} showReason={false} />;
+const EXPORT_FILTERS = /^(reason|hhid|accountNumber_Icontains|fspType|fspCode|locationId|recipientName):/;
 
 function CorrectionsPanel({ history, linkedReason }) {
   const classes = useStyles();
@@ -42,6 +46,7 @@ function CorrectionsPanel({ history, linkedReason }) {
   const state = useSelector((s) => s.caseManagement);
   const modulesManager = useModulesManager();
   const [noAccount, setNoAccount] = useState(false);
+  const [lastParams, setLastParams] = useState([]);
   const [ready, setReady] = useState(!linkedReason);
   const t = (key) => formatMessage(intl, MODULE_NAME, key);
 
@@ -57,6 +62,7 @@ function CorrectionsPanel({ history, linkedReason }) {
   const fetch = useCallback((params) => {
     const wantsNoAccount = params.some((p) => p === `reason: "${REASON_NO_ACCOUNT}"`);
     setNoAccount(wantsNoAccount);
+    setLastParams(params);
     return dispatch(wantsNoAccount ? fetchHouseholdsWithoutAccount(params) : fetchAccountCorrections(params));
   }, [dispatch]);
 
@@ -96,6 +102,18 @@ function CorrectionsPanel({ history, linkedReason }) {
     (row) => row.locationName ?? '-',
   ];
 
+  const download = (format) => async () => {
+    const filters = lastParams.filter((p) => EXPORT_FILTERS.test(p));
+    const response = await dispatch(exportAccountCorrections([...filters, `fileFormat: "${format}"`]));
+    const name = response?.payload?.data?.accountCorrectionExport;
+    if (name) downloadExport(name, `${t('accountCorrections.download.filename')}.${format}`, format)();
+    else dispatch(coreAlert(t('accountCorrections.download'), t('accountCorrections.download.failed')));
+  };
+  const csvDownload = [{
+    label: t('accountCorrections.download.csv'), icon: <GetAppIcon />, onClick: download('csv'),
+    authorized: !noAccount,
+  }];
+
   const openHousehold = (row) => historyPush(modulesManager, history, ROUTE_REF_GROUP, [row.groupId]);
   const openCorrection = (row) => history.push(`/${ROUTE_CASE_ACCOUNT_CORRECTION}/${row.uuid}`);
 
@@ -119,6 +137,14 @@ function CorrectionsPanel({ history, linkedReason }) {
       onDoubleClick={noAccount ? openHousehold : openCorrection}
       defaultPageSize={CASE_DEFAULT_PAGE_SIZE}
       rowsPerPageOptions={CASE_ROWS_PER_PAGE_OPTIONS}
+      exportable={!noAccount}
+      exportFetch={download('xlsx')}
+      exportFields={['id']}
+      exportFieldsColumns={{ id: 'ID' }}
+      exportFieldLabel={t('accountCorrections.download.xlsx')}
+      downloadWithIconButton
+      searcherActions={csvDownload}
+      searcherActionsPosition="header-right"
     />
   );
 }

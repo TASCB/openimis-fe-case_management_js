@@ -256,6 +256,10 @@ export function fetchAccountCorrection(uuid) {
   );
 }
 
+export function exportAccountCorrections(params) {
+  return graphql(`{ accountCorrectionExport(${params.join(', ')}) }`, ACTION_TYPE.EXPORT_ACCOUNT_CORRECTIONS);
+}
+
 export function fetchAccountCorrections(params) {
   return graphql(
     formatPageQueryWithCount('accountCorrection', params, ACCOUNT_CORRECTION_PROJECTION()),
