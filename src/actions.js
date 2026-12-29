@@ -18,7 +18,7 @@ const FOLLOW_UP_PROJECTION = () => [
 // `changes` is resolved per row (task payload or history); fine at page sizes of 10-100.
 const PENDING_PROJECTION = () => [
   'id', 'uuid', 'updateType', 'status', 'severity', 'summary', 'objectId', 'dateCreated',
-  'isProposal', 'channel', 'changes', 'resolvedAt', 'reviewStage', 'waitingFor', 'notes', 'tmoDecision', 'accountCheck',
+  'isProposal', 'channel', 'changes', 'resolvedAt', 'reviewStage', 'waitingFor', 'needsHqApproval', 'notes', 'tmoDecision', 'accountCheck',
   'submittedBy { id username iUser { otherNames lastName } }', 'group { id uuid code }',
 ];
 
@@ -147,6 +147,17 @@ export function updatePaymentPhone(values, label) {
   return runMutation('updatePaymentPhone', parts.join('\n'), label);
 }
 
+export function updateSchoolDisability({
+  groupId, individualId, school, disabilities, reasonText,
+}, label) {
+  const parts = [
+    `groupId: "${groupId}"`,
+    `members: [{ individualId: "${individualId}", school: ${q(school)}, disabilities: ${JSON.stringify(disabilities)} }]`,
+  ];
+  if (reasonText) parts.push(`reasonText: ${q(reasonText)}`);
+  return runMutation('updateSchoolDisability', parts.join('\n'), label);
+}
+
 export function deactivateHousehold(values, label) {
   const parts = [
     `groupId: "${values.groupId}"`,
@@ -235,6 +246,13 @@ export const ACCOUNT_CORRECTION_DETAIL_PROJECTION = () => [
 export function fetchCasePaymentAccount(groupUuid) {
   const fields = 'id uuid accountNumber accountName fspName fspType contactPhone isPrimary version paidAt paymentInFlight';
   return graphql(`query { casePaymentAccount(groupId: "${groupUuid}") { ${fields} } }`, ACTION_TYPE.GET_CASE_ACCOUNT);
+}
+
+export function fetchSchoolDisability(individualId) {
+  const fields = 'groupId school disabilities surveyDisability confirmedAt confirmedBy waiting';
+  return graphql(
+    `query { caseSchoolDisability(individualId: "${individualId}") { ${fields} } }`, ACTION_TYPE.GET_SCHOOL_DISABILITY,
+  );
 }
 
 export const CHANGE_OF_ACCOUNT_PROJECTION = () => [

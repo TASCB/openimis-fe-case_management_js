@@ -10,7 +10,12 @@ export const CASE_MAIN_MENU_CONTRIBUTION_KEY = 'caseManagement.MainMenu';
 export const GROUP_TAB_LABEL_CONTRIBUTION_KEY = 'group.TabPanel.label';
 export const GROUP_TAB_PANEL_CONTRIBUTION_KEY = 'group.TabPanel.panel';
 
+export const INDIVIDUAL_TAB_LABEL_CONTRIBUTION_KEY = 'individual.TabPanel.label';
+export const INDIVIDUAL_TAB_PANEL_CONTRIBUTION_KEY = 'individual.TabPanel.panel';
 export const CASE_TAB_VALUE = 'caseManagementTab';
+export const SCHOOL_TAB_VALUE = 'schoolDisabilityTab';
+export const SCHOOL_CHOICES = ['NOT_IN_SCHOOL', 'PRIMARY', 'SECONDARY'];
+export const DISABILITIES = ['visual', 'hearing', 'mobility', 'memory', 'selfcare', 'mute', 'albinism'];
 
 export const RIGHT_PAYMENT_CHANGE_SEARCH = 290201;
 export const RIGHT_PAYMENT_CHANGE_UPDATE = 290203;
@@ -22,6 +27,8 @@ export const RIGHT_FOLLOWUP_CREATE = 290402;
 export const RIGHT_FOLLOWUP_UPDATE = 290403;
 export const RIGHT_PENDING_SEARCH = 290501;
 export const RIGHT_CASE_SEARCH = 290101;
+export const RIGHT_CASE_VIEW = 290102;
+export const RIGHT_MEMBER_UPDATE = 290206;
 export const RIGHT_ACCOUNT_CORRECTION_SEARCH = 290205;
 export const RIGHT_PENDING_DECIDE = 290502;
 export const RIGHT_PENDING_TMU_DECIDE = 290503;

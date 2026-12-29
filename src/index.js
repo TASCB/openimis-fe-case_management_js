@@ -19,9 +19,10 @@ import CaseGroupTabPanel from './components/CaseGroupTabPanel';
 import HouseholdDeactivateAction from './components/HouseholdDeactivateAction';
 import IndividualDeactivateAction from './components/IndividualDeactivateAction';
 import MemberDeactivateAction from './components/MemberDeactivateAction';
+import { SchoolDisabilityTabLabel, SchoolDisabilityTabPanel } from './components/SchoolDisabilityTab';
 import { CASE_REPORTS } from './components/reports/CaseReport';
 import {
-  GROUP_TAB_LABEL_CONTRIBUTION_KEY, GROUP_TAB_PANEL_CONTRIBUTION_KEY, MODULE_NAME,
+  GROUP_TAB_LABEL_CONTRIBUTION_KEY, GROUP_TAB_PANEL_CONTRIBUTION_KEY, INDIVIDUAL_TAB_LABEL_CONTRIBUTION_KEY, INDIVIDUAL_TAB_PANEL_CONTRIBUTION_KEY, MODULE_NAME,
   RIGHT_FOLLOWUP_SEARCH, RIGHT_PENDING_SEARCH, RIGHT_PENDING_DECIDE, RIGHT_PENDING_TMU_DECIDE, RIGHT_PENDING_PAYMENT_DECIDE,
   RIGHT_ACCOUNT_CORRECTION_SEARCH,
   RIGHT_CASE_SEARCH, RIGHT_CASE_REPORTS,
@@ -117,6 +118,8 @@ const DEFAULT_CONFIG = {
   // in fe-individual changes.
   [GROUP_TAB_LABEL_CONTRIBUTION_KEY]: [CaseGroupTabLabel],
   [GROUP_TAB_PANEL_CONTRIBUTION_KEY]: [CaseGroupTabPanel],
+  [INDIVIDUAL_TAB_LABEL_CONTRIBUTION_KEY]: [SchoolDisabilityTabLabel],
+  [INDIVIDUAL_TAB_PANEL_CONTRIBUTION_KEY]: [SchoolDisabilityTabPanel],
   // Deactivate-with-reason lives on fe-individual's existing members table, not a second list.
   'individual.GroupIndividualSearcher.rowAction': [MemberDeactivateAction],
   // from a PERSON list the action applies across every household they belong to

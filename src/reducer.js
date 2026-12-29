@@ -21,6 +21,7 @@ export const ACTION_TYPE = {
   SEARCH_HOUSEHOLDS_WITHOUT_ACCOUNT: 'CASE_MANAGEMENT_HOUSEHOLDS_WITHOUT_ACCOUNT',
   GET_ACCOUNT_CORRECTION: 'CASE_MANAGEMENT_ACCOUNT_CORRECTION',
   GET_CASE_ACCOUNT: 'CASE_PAYMENT_ACCOUNT',
+  GET_SCHOOL_DISABILITY: 'CASE_SCHOOL_DISABILITY',
   SEARCH_PENDING: 'CASE_PENDING',
   SEARCH_DEACTIVATIONS: 'CASE_DEACTIVATIONS',
   SEARCH_MEMBERS: 'CASE_MEMBERS',
@@ -171,6 +172,17 @@ function reducer(state = initial, action) {
       return { ...state, caseAccount: null };
     case SUCCESS(ACTION_TYPE.GET_CASE_ACCOUNT):
       return { ...state, caseAccount: action.payload?.data?.casePaymentAccount ?? null };
+    case REQUEST(ACTION_TYPE.GET_SCHOOL_DISABILITY):
+      return { ...state, schoolDisability: null, schoolDisabilityLoaded: false, schoolDisabilityError: null };
+    case SUCCESS(ACTION_TYPE.GET_SCHOOL_DISABILITY):
+      return {
+        ...state,
+        schoolDisability: action.payload?.data?.caseSchoolDisability ?? null,
+        schoolDisabilityLoaded: true,
+        schoolDisabilityError: formatGraphQLError(action.payload),
+      };
+    case ERROR(ACTION_TYPE.GET_SCHOOL_DISABILITY):
+      return { ...state, schoolDisabilityLoaded: true, schoolDisabilityError: formatServerError(action.payload) };
     case REQUEST(ACTION_TYPE.GET_ACCOUNT_CORRECTION):
       return {
         ...state, fetchingAccountCorrection: true, fetchedAccountCorrection: false,

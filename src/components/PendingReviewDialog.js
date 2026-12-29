@@ -33,7 +33,8 @@ export const parseJson = (raw) => {
 const known = (intl, id) => !!intl.messages?.[`${MODULE_NAME}.${id}`];
 
 export const fieldLabel = (intl, name) => {
-  const key = name.replace(/^json_ext\./, '');
+  const [key, person] = name.replace(/^json_ext\./, '').split('|');
+  if (person) return `${fieldLabel(intl, key)}: ${person}`;
   if (known(intl, `field.${key}`)) return formatMessage(intl, MODULE_NAME, `field.${key}`);
   const words = key.replace(/_/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -48,6 +49,9 @@ const TRANSLATED_ERRORS = ['CM_SELF_APPROVAL', 'CM_ALREADY_DECIDED', 'CM_NOT_FOU
 
 const show = (intl, value) => {
   if (value === null || value === undefined || value === '') return '—';
+  if (Array.isArray(value) && value.every((v) => typeof v === 'string')) {
+    return value.map((v) => show(intl, v)).join(', ');
+  }
   if (typeof value === 'object') {
     return Object.entries(value).map(([k, v]) => `${fieldLabel(intl, k)}: ${show(intl, v)}`).join(', ');
   }
@@ -134,7 +138,7 @@ function PendingReviewDialog({
   const tmoDecision = parseJson(row.tmoDecision);
   const accountCheck = parseJson(row.accountCheck);
   const when = (iso) => (iso ? formatDateTimeFromISO(modulesManager, intl, iso) : '');
-  const positiveKey = row.status === 'PENDING' && row.reviewStage === 'TMO'
+  const positiveKey = row.status === 'PENDING' && row.reviewStage === 'TMO' && row.needsHqApproval
     ? 'pendingReview.positive.TMO' : `pendingReview.positive.${kind}`;
   const decide = (approve) => onDecide(row, approve, note);
   const errorText = error && (TRANSLATED_ERRORS.includes(error.code)
