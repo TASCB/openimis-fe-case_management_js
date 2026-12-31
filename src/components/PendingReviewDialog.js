@@ -47,7 +47,7 @@ export const userName = (user) => {
 
 const TRANSLATED_ERRORS = ['CM_SELF_APPROVAL', 'CM_ALREADY_DECIDED', 'CM_NOT_FOUND', 'CM_WRONG_REVIEW_STAGE'];
 
-const show = (intl, value) => {
+export const show = (intl, value) => {
   if (value === null || value === undefined || value === '') return '—';
   if (Array.isArray(value) && value.every((v) => typeof v === 'string')) {
     return value.map((v) => show(intl, v)).join(', ');

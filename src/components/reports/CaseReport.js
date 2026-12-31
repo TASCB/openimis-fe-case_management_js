@@ -10,16 +10,24 @@ import {
   ProgressOrError, PublishedComponent, SearcherPane, Table, TextInput, useHistory, useModulesManager,
   useTranslations,
 } from '@openimis/fe-core';
+import {
+  codeLabel, downloadCsv, labelCsv, useLatestCallback,
+} from '@openimis/fe-tasaf_common';
 
 import {
   CASE_REPORT_FILTERS, CASE_REPORT_PICKERS, MODULE_NAME, ROUTE_REF_GROUP,
 } from '../../constants';
 import { fetchCaseReport } from '../../actions';
+import { fieldLabel, show } from '../PendingReviewDialog';
 
 const PAGE_SIZES = [25, 50, 100];
 const TIME_COLUMNS = ['submitted', 'at', 'generated'];
 const DATE_COLUMNS = ['effective', 'date_of_death'];
 const CODED_COLUMNS = ['type', 'channel', 'change'];
+const CSV_CODED_COLUMNS = [
+  ...CODED_COLUMNS, 'status', 'stage', 'level', 'mode', 'flag', 'item_status', 'pre_audit',
+];
+const CSV_TITLES = { changes_text: 'changes', fields_text: 'fields' };
 const DEFAULT_FILTERS = { beforePayment: { days: 14 } };
 const DEFAULT_DAYS_BACK = 30;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,20 +45,7 @@ const useStyles = makeStyles((theme) => ({
   line: { display: 'block' },
 }));
 
-const humanize = (code) => {
-  const words = String(code).replace(/^json_ext\./, '').replace(/_/g, ' ').toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-};
-
 const csvName = (kind) => `case-management-${kind}-${new Date().toISOString().slice(0, 10)}.csv`;
-
-function download(text, name) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
 
 const uuidOf = (node) => {
   if (!node) return null;
@@ -105,14 +100,10 @@ function CaseReport({ kind, initialFilters }) {
     return () => { live = false; };
   }, [kind, applied, page, pageSize]);
 
-  const label = (prefix, code) => intl.formatMessage(
-    { id: `${MODULE_NAME}.${prefix}.${code}`, defaultMessage: humanize(code) },
-  );
-  const fieldLabel = (field) => label('field', String(field).replace(/^json_ext\./, ''));
+  const label = (prefix, code) => codeLabel(intl, `${MODULE_NAME}.${prefix}.${code}`, code);
   const when = (iso) => (iso
     ? `${formatDateFromISO(modulesManager, intl, iso)} ${String(iso).slice(11, 16)}`.trim() : '');
   const sub = (text) => (text ? <span className={classes.sub}>{text}</span> : null);
-  const show = (v) => (v === null || v === undefined || v === '' ? '—' : String(v));
 
   const decision = (row) => (
     <span>
@@ -126,7 +117,7 @@ function CaseReport({ kind, initialFilters }) {
     <span className={classes.changes}>
       {(list ?? []).map((c) => (
         <span key={c.field} className={classes.line}>
-          {`${fieldLabel(c.field)}: ${show(c.before)} → ${show(c.after)}`}
+          {`${fieldLabel(intl, c.field)}: ${show(intl, c.before)} → ${show(intl, c.after)}`}
         </span>
       ))}
     </span>
@@ -192,12 +183,27 @@ function CaseReport({ kind, initialFilters }) {
     }
   };
 
+  const csvCell = (column, text) => {
+    if (column === 'reason') return label('reasonCode', text);
+    if (column === 'verification') return label('report.verification', text);
+    if (CSV_CODED_COLUMNS.includes(column)) return label('report.value', text);
+    if (column === 'material' || column === 'was_representative') {
+      return formatMessage(text === 'True' ? 'report.yes' : 'report.no');
+    }
+    // "account_number: 1 → 2; school of Asha: ..." with each field's label
+    if (CSV_TITLES[column]) {
+      return text.replace(/(^|; )([a-z][\w.]*)(?= of |: )/g, (_, before, field) => before + fieldLabel(intl, field));
+    }
+    return text;
+  };
   const exportCsv = async () => {
     setExporting(true);
     const result = await dispatch(fetchCaseReport(kind, queryFilters(kind, applied), { exportCsv: true }));
     setExporting(false);
-    if (result?.csv !== undefined) download(result.csv, csvName(kind));
-    else setError(formatMessage('report.exportFailed'));
+    if (result?.csv !== undefined) {
+      const heading = (column) => label('report.col', CSV_TITLES[column] ?? column);
+      downloadCsv(labelCsv(result.csv, heading, csvCell), csvName(kind));
+    } else setError(formatMessage('report.exportFailed'));
   };
 
   const period = () => {
@@ -210,7 +216,7 @@ function CaseReport({ kind, initialFilters }) {
     ? formatMessageWithValues('report.withPeriod', { title: formatMessage(`report.${kind}`), period: period() })
     : formatMessage(`report.${kind}`);
   const set = (key) => (v) => setFilters({ ...filters, [key]: v ?? '' });
-  const apply = () => { setPage(0); setApplied({ ...filters }); };
+  const apply = useLatestCallback(() => { setPage(0); setApplied({ ...filters }); });
   const reset = () => { setFilters(defaults); setPage(0); setApplied(defaults); };
   const cell = (key, children) => (
     <Grid key={key} item xs={12} sm={6} md={3} className={classes.item}>{children}</Grid>

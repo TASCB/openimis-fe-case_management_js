@@ -333,6 +333,7 @@
         "mode": "Mode",
         "date_of_death": "Date of death",
         "was_representative": "Was representative",
+        "reason_text": "Explanation",
         "recorded_by": "Recorded by",
         "reactivated_at": "Reactivated",
         "reactivated_by": "Reactivated by",
